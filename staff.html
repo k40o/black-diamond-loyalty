@@ -38,6 +38,14 @@ button:disabled{opacity:.5}
 .list .item{padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:8px;cursor:pointer}
 .small{font-size:12px;color:var(--muted)}
 #reader{border-radius:14px;overflow:hidden;margin-top:12px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.tools button{margin-top:0;font-size:14px;padding:11px}
+button.danger{background:transparent;color:var(--err);border:1px solid var(--err)}
+button.danger.armed{background:var(--err);color:#111}
+.staffrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.staffrow button{width:auto;margin:0;padding:8px 12px;font-size:13px}
+.pinbox{font-size:28px;letter-spacing:6px;text-align:center;direction:ltr;font-weight:700;color:var(--gold);margin:8px 0}
+select{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:#0e0e10;color:var(--text);font-size:16px;font-family:inherit}
 </style><script>// عنوان السيرفر (Supabase)
 window.API = "https://rfxxtqrupcaymzhgghsc.supabase.co/functions/v1";
 window.BRAND_HTML = `
@@ -84,6 +92,38 @@ document.addEventListener("DOMContentLoaded", () => {
       <button class="gold hidden" id="redeemBtn">🎁 تسليم الغسلة المجانية</button>
       <button class="secondary hidden" id="forceBtn">أضف رغم ذلك</button>
       <div id="cMsg" class="msg"></div>
+      <div class="tools">
+        <button class="secondary" id="editBtn">✏️ تعديل البيانات</button>
+        <button class="secondary" id="undoBtn">↩️ إلغاء آخر ختم</button>
+        <button class="danger hidden" id="delBtn" style="grid-column:1/-1">🗑️ مسح العميل</button>
+      </div>
+      <div id="editForm" class="hidden">
+        <label for="eName">الاسم</label><input id="eName" maxlength="60">
+        <label for="ePhone">رقم الجوال</label><input id="ePhone" type="tel" inputmode="numeric" maxlength="16" dir="ltr">
+        <label for="ePlate">رقم اللوحة</label><input id="ePlate" maxlength="15" dir="ltr">
+        <label for="eCar">نوع السيارة</label><input id="eCar" maxlength="40">
+        <div class="tools">
+          <button id="saveBtn">حفظ</button>
+          <button class="secondary" id="cancelBtn">إلغاء</button>
+        </div>
+        <div id="eMsg" class="msg err"></div>
+      </div>
+    </div>
+
+    <div class="panel hidden" id="mgr" style="margin-top:14px">
+      <h1>الموظفين</h1>
+      <p class="lead">كل موظف له رمز خاص. المدير بس يقدر يمسح العملاء ويضيف موظفين.</p>
+      <div id="staffList"></div>
+      <label for="sName">اسم الموظف الجديد</label>
+      <input id="sName" maxlength="40">
+      <label for="sRole">الصلاحية</label>
+      <select id="sRole"><option value="staff">موظف</option><option value="manager">مدير</option></select>
+      <button id="addStaffBtn">إضافة موظف</button>
+      <div id="newPin" class="hidden">
+        <div class="small" style="margin-top:14px">رمز <span id="newPinName"></span> (يطلع مرة وحدة بس، احفظه):</div>
+        <div class="pinbox" id="newPinVal"></div>
+      </div>
+      <div id="sMsg" class="msg err"></div>
     </div>
     <button class="secondary" id="logout">تسجيل خروج</button>
   </div>
@@ -91,7 +131,7 @@ document.addEventListener("DOMContentLoaded", () => {
 <script>
 const $ = (id) => document.getElementById(id);
 let pin = ""; try { pin = sessionStorage.getItem("bd_pin") || ""; } catch (e) {}
-let current = null, required = 5, scanner = null;
+let current = null, required = 5, scanner = null, role = "staff";
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 
 async function call(body) {
@@ -109,7 +149,10 @@ async function login() {
     if (status === 429) return $("loginMsg").textContent = "محاولات كثيرة، انتظر 10 دقائق";
     if (!d.ok) return;
     try { sessionStorage.setItem("bd_pin", pin); } catch (e) {}
-    $("who").textContent = "مسجل دخول: " + d.staff;
+    role = d.role || "staff";
+    $("who").textContent = "مسجل دخول: " + d.staff + (role === "manager" ? " (مدير)" : "");
+    $("mgr").classList.toggle("hidden", role !== "manager");
+    if (role === "manager") loadStaff();
     $("login").classList.add("hidden"); $("app").classList.remove("hidden");
   } catch (e) { if (e.message !== "UNAUTHORIZED") $("loginMsg").textContent = "تعذر الاتصال"; }
 }
@@ -169,6 +212,9 @@ function show(c) {
   $("stampBtn").classList.toggle("hidden", ready);
   $("forceBtn").classList.add("hidden");
   $("cMsg").textContent = "";
+  $("undoBtn").disabled = c.stamps <= 0;
+  $("delBtn").classList.toggle("hidden", role !== "manager");
+  disarm(); $("editForm").classList.add("hidden");
   $("cust").scrollIntoView({ behavior: "smooth" });
 }
 
@@ -195,5 +241,79 @@ async function act(action, force = false) {
 $("stampBtn").onclick = () => act("stamp");
 $("forceBtn").onclick = () => act("stamp", true);
 $("redeemBtn").onclick = () => act("redeem");
+
+function say(el, text, ok) { $(el).className = "msg " + (ok ? "ok" : "err"); $(el).textContent = text; }
+
+$("undoBtn").onclick = async () => {
+  $("undoBtn").disabled = true;
+  try {
+    const { d } = await call({ action: "undo", serial: current.serial });
+    if (d.ok) { current.stamps = d.stamps; current.total_washes = Math.max(current.total_washes - 1, 0); current.last_stamp_at = null; show(current); say("cMsg", `تم إلغاء آخر ختم (${d.stamps}/${d.required})`, true); return; }
+    say("cMsg", d.error === "NO_STAMPS" ? "ما عند العميل أختام عشان تنلغى" : "صار خطأ");
+  } catch (e) { if (e.message !== "UNAUTHORIZED") say("cMsg", "تعذر الاتصال"); }
+  $("undoBtn").disabled = current.stamps <= 0;
+};
+
+$("editBtn").onclick = () => {
+  $("eName").value = current.name; $("ePhone").value = current.phone.replace(/^974(?=\d{8}$)/, "");
+  $("ePlate").value = current.plate; $("eCar").value = current.car_type || ""; $("eMsg").textContent = "";
+  $("editForm").classList.toggle("hidden");
+};
+$("cancelBtn").onclick = () => $("editForm").classList.add("hidden");
+$("saveBtn").onclick = async () => {
+  $("saveBtn").disabled = true;
+  try {
+    const { d } = await call({ action: "update", serial: current.serial, name: $("eName").value, phone: $("ePhone").value, plate: $("ePlate").value, car_type: $("eCar").value });
+    if (d.ok) { show(d.customer); say("cMsg", "تم حفظ التعديل ✓", true); }
+    else $("eMsg").textContent = { PHONE_TAKEN: "هذا الرقم مسجل لعميل ثاني", PHONE: "رقم الجوال غير صحيح", NAME: "اكتب الاسم", PLATE: "اكتب رقم اللوحة" }[d.error] || "صار خطأ";
+  } catch (e) { if (e.message !== "UNAUTHORIZED") $("eMsg").textContent = "تعذر الاتصال"; }
+  $("saveBtn").disabled = false;
+};
+
+let armTimer = null;
+function disarm() { clearTimeout(armTimer); $("delBtn").classList.remove("armed"); $("delBtn").textContent = "🗑️ مسح العميل"; }
+$("delBtn").onclick = async () => {
+  if (!$("delBtn").classList.contains("armed")) {
+    $("delBtn").classList.add("armed"); $("delBtn").textContent = "متأكد؟ اضغط مرة ثانية للمسح النهائي";
+    armTimer = setTimeout(disarm, 5000); return;
+  }
+  disarm(); $("delBtn").disabled = true;
+  try {
+    const { d } = await call({ action: "delete", serial: current.serial });
+    if (d.ok) { $("cust").classList.add("hidden"); $("results").innerHTML = `<div class="msg ok">تم مسح العميل ${current.name}</div>`; current = null; }
+    else say("cMsg", d.error === "FORBIDDEN" ? "المسح للمدير بس" : "صار خطأ");
+  } catch (e) { if (e.message !== "UNAUTHORIZED") say("cMsg", "تعذر الاتصال"); }
+  $("delBtn").disabled = false;
+};
+
+async function loadStaff() {
+  const { d } = await call({ action: "staff_list" });
+  const box = $("staffList"); box.innerHTML = "";
+  (d.staff || []).forEach((s) => {
+    const row = document.createElement("div"); row.className = "staffrow";
+    const label = document.createElement("span"); label.textContent = s.name + (s.role === "manager" ? " · مدير" : " · موظف");
+    row.appendChild(label);
+    if (s.id !== d.me) {
+      const b = document.createElement("button"); b.className = "danger"; b.textContent = "إيقاف";
+      b.onclick = async () => {
+        if (!b.classList.contains("armed")) { b.classList.add("armed"); b.textContent = "متأكد؟"; setTimeout(() => { b.classList.remove("armed"); b.textContent = "إيقاف"; }, 4000); return; }
+        const r = await call({ action: "staff_disable", id: s.id }); if (r.d.ok) loadStaff();
+      };
+      row.appendChild(b);
+    } else { const me = document.createElement("span"); me.className = "small"; me.textContent = "(أنت)"; row.appendChild(me); }
+    box.appendChild(row);
+  });
+}
+$("addStaffBtn").onclick = async () => {
+  const name = $("sName").value.trim(); $("sMsg").textContent = "";
+  if (name.length < 2) return $("sMsg").textContent = "اكتب اسم الموظف";
+  $("addStaffBtn").disabled = true;
+  try {
+    const { d } = await call({ action: "staff_add", name, role: $("sRole").value });
+    if (d.ok) { $("newPinName").textContent = d.name; $("newPinVal").textContent = d.pin; $("newPin").classList.remove("hidden"); $("sName").value = ""; loadStaff(); }
+    else $("sMsg").textContent = "صار خطأ";
+  } catch (e) { if (e.message !== "UNAUTHORIZED") $("sMsg").textContent = "تعذر الاتصال"; }
+  $("addStaffBtn").disabled = false;
+};
 </script>
 </body></html>
