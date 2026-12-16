@@ -57,10 +57,50 @@ select{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--li
 .staffrow button.secondary{border:1px solid var(--line)}
 .linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;width:auto;margin:14px auto 0;display:block;font-size:13px;padding:4px}
 [dir=ltr] body,[dir=ltr] input{font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.grid5{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stat{background:#0e0e10;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px}
+.stat span{font-size:12px;color:var(--muted)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+.chips button{width:auto;margin:0;padding:8px 12px;font-size:13px;background:transparent;color:var(--text);border:1px solid var(--line);border-radius:20px}
+.chips button.active{background:var(--accent);color:#111}
+table.rep{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+table.rep th{color:var(--muted);font-weight:400;text-align:start;padding:6px 4px;border-bottom:1px solid var(--line)}
+table.rep td{padding:8px 4px;border-bottom:1px solid var(--line)}
+table.rep tr.click{cursor:pointer}
+table.rep tr.sel td{background:#1c1c1f}
+.vrow{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.vrow .sub{font-size:12px;color:var(--muted)}
+.vrow.undone{opacity:.45;text-decoration:line-through}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;border:1px solid var(--line);margin-inline-start:4px}
+.tag.vip{border-color:var(--gold);color:var(--gold)}
+.tag.free{border-color:var(--ok);color:var(--ok)}
+.citem{padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:8px;cursor:pointer}
+.citem .top{display:flex;justify-content:space-between;gap:8px}
+.wide{max-width:720px}
+input[type=date],input[type=number]{color-scheme:dark}
 </style><script>window.API = "https://rfxxtqrupcaymzhgghsc.supabase.co/functions/v1";
 
 const I18N = {
   ar: {
+    "a.title": "لوحة المدير", "a.back": "← صفحة الموظفين", "a.notManager": "هذي الصفحة للمدير بس",
+    "a.tabReports": "التقارير", "a.tabCustomers": "العملاء",
+    "a.last7": "آخر 7 أيام", "a.last30": "آخر 30 يوم", "a.last90": "آخر 90 يوم",
+    "a.washes": "غسلات", "a.normal": "عادي", "a.vip": "VIP", "a.free": "مجانية", "a.uniq": "عملاء", "a.signups": "تسجيل جديد",
+    "a.day": "اليوم", "a.daily": "الملخص اليومي", "a.dayDetail": "تفاصيل يوم {d}", "a.pickDay": "اختر يوم",
+    "a.noVisits": "ما فيه غسلات في هذا اليوم",
+    "a.kind.stamp": "غسيل", "a.kind.redeem": "غسلة مجانية", "a.kind.undo": "إلغاء ختم",
+    "a.kind.edit": "تعديل بيانات", "a.undone": "(انلغى)", "a.by": "بواسطة {s}",
+    "a.export": "⬇️ تنزيل Excel (CSV)",
+    "a.search": "ابحث بالاسم أو الجوال أو اللوحة", "a.filter": "الفلتر", "a.days": "عدد الأيام",
+    "a.f.all": "كل العملاء", "a.f.active": "غسلوا خلال آخر X يوم", "a.f.inactive": "ما غسلوا من X يوم أو أكثر",
+    "a.f.never": "سجلوا وما غسلوا أبداً", "a.f.reward": "يستحقون غسلة مجانية",
+    "a.count": "{n} عميل", "a.more": "عرض المزيد", "a.lastVisit": "آخر غسلة: {d}", "a.neverVisited": "ما غسل للحين",
+    "a.ago0": "اليوم", "a.ago1": "أمس", "a.agoN": "قبل {n} يوم",
+    "a.joined": "سجّل: {d}", "a.history": "سجل الزيارات", "a.close": "✕ إغلاق",
+    "a.col.date": "التاريخ", "a.col.time": "الوقت", "a.col.name": "الاسم", "a.col.phone": "الجوال", "a.col.plate": "اللوحة",
+    "a.col.car": "السيارة", "a.col.type": "النوع", "a.col.stamps": "الأختام", "a.col.total": "مجموع الغسلات",
+    "a.col.free": "مجانية", "a.col.last": "آخر غسلة", "a.col.joined": "تاريخ التسجيل", "a.col.staff": "الموظف",
     "lang.switch": "English",
     "brand.sub": "مغسلة بلاك دايموند · فندق سيالو، لوسيل",
     "err.network": "تأكد من الاتصال بالإنترنت وجرّب مرة ثانية",
@@ -99,7 +139,7 @@ const I18N = {
     "s.notFound": "ما لقينا عميل",
     "s.info": "لوحة {plate}{car} · {phone} · مجموع الغسلات {total}",
     "s.rewardBanner": "العميل يستحق غسلة مجانية",
-    "s.stamp": "✓ إضافة غسلة", "s.redeem": "🎁 تسليم الغسلة المجانية", "s.force": "أضف رغم ذلك",
+    "s.stamp": "غسيل عادي +1", "s.stampVip": "⭐ VIP +2", "s.stampedVip": "تمت إضافة غسلة VIP ✓ ({s}/{r})", "s.adminLink": "📊 التقارير وقاعدة العملاء", "s.redeem": "🎁 تسليم الغسلة المجانية", "s.force": "أضف رغم ذلك",
     "s.stamped": "تمت إضافة غسلة ✓ ({s}/{r})",
     "s.redeemed": "تم تسليم الغسلة المجانية ✓ البطاقة بدأت من جديد",
     "s.tooSoon": "انضافت غسلة لهذا العميل قبل أقل من 10 دقائق. متأكد؟",
@@ -122,6 +162,24 @@ const I18N = {
     "s.logout": "تسجيل خروج"
   },
   en: {
+    "a.title": "Manager dashboard", "a.back": "← Staff page", "a.notManager": "This page is for managers only",
+    "a.tabReports": "Reports", "a.tabCustomers": "Customers",
+    "a.last7": "Last 7 days", "a.last30": "Last 30 days", "a.last90": "Last 90 days",
+    "a.washes": "Washes", "a.normal": "Regular", "a.vip": "VIP", "a.free": "Free", "a.uniq": "Customers", "a.signups": "Sign-ups",
+    "a.day": "Today", "a.daily": "Daily summary", "a.dayDetail": "Details for {d}", "a.pickDay": "Pick a day",
+    "a.noVisits": "No washes on this day",
+    "a.kind.stamp": "Wash", "a.kind.redeem": "Free wash", "a.kind.undo": "Undo",
+    "a.kind.edit": "Details edited", "a.undone": "(undone)", "a.by": "by {s}",
+    "a.export": "⬇️ Download Excel (CSV)",
+    "a.search": "Search by name, mobile or plate", "a.filter": "Filter", "a.days": "Days",
+    "a.f.all": "All customers", "a.f.active": "Washed in the last X days", "a.f.inactive": "Not washed for X days or more",
+    "a.f.never": "Signed up, never washed", "a.f.reward": "Has a free wash",
+    "a.count": "{n} customers", "a.more": "Show more", "a.lastVisit": "Last wash: {d}", "a.neverVisited": "No washes yet",
+    "a.ago0": "today", "a.ago1": "yesterday", "a.agoN": "{n} days ago",
+    "a.joined": "Joined: {d}", "a.history": "Visit history", "a.close": "✕ Close",
+    "a.col.date": "Date", "a.col.time": "Time", "a.col.name": "Name", "a.col.phone": "Mobile", "a.col.plate": "Plate",
+    "a.col.car": "Car", "a.col.type": "Type", "a.col.stamps": "Stamps", "a.col.total": "Total washes",
+    "a.col.free": "Free", "a.col.last": "Last wash", "a.col.joined": "Joined", "a.col.staff": "Staff",
     "lang.switch": "العربية",
     "brand.sub": "Black Diamond Car Wash · Lusail",
     "err.network": "Check your internet connection and try again",
@@ -160,7 +218,7 @@ const I18N = {
     "s.notFound": "No customer found",
     "s.info": "Plate {plate}{car} · {phone} · Total washes {total}",
     "s.rewardBanner": "Customer has a free wash",
-    "s.stamp": "✓ Add wash", "s.redeem": "🎁 Give free wash", "s.force": "Add anyway",
+    "s.stamp": "Regular wash +1", "s.stampVip": "⭐ VIP +2", "s.stampedVip": "VIP wash added ✓ ({s}/{r})", "s.adminLink": "📊 Reports & customers", "s.redeem": "🎁 Give free wash", "s.force": "Add anyway",
     "s.stamped": "Wash added ✓ ({s}/{r})",
     "s.redeemed": "Free wash given ✓ Card restarted",
     "s.tooSoon": "A wash was added for this customer less than 10 minutes ago. Are you sure?",
@@ -229,6 +287,7 @@ document.addEventListener("DOMContentLoaded", () => {
   <div id="app" class="hidden">
     <div class="panel">
       <div class="small" id="who"></div>
+      <a class="hidden" id="adminLink" href="admin.html"><button class="gold" type="button" data-i18n="s.adminLink"></button></a>
       <button id="scanBtn" data-i18n="s.scan"></button>
       <div id="reader"></div>
       <label for="q" data-i18n="s.searchLabel"></label>
@@ -242,7 +301,10 @@ document.addEventListener("DOMContentLoaded", () => {
       <div class="small" id="cInfo"></div>
       <div class="stamps" id="cStamps"></div>
       <div id="cReward" class="banner hidden" data-i18n="s.rewardBanner"></div>
-      <button id="stampBtn" data-i18n="s.stamp"></button>
+      <div class="tools" id="stampBtns">
+        <button id="stampBtn" data-i18n="s.stamp"></button>
+        <button class="gold" id="vipBtn" data-i18n="s.stampVip"></button>
+      </div>
       <button class="gold hidden" id="redeemBtn" data-i18n="s.redeem"></button>
       <button class="secondary hidden" id="forceBtn" data-i18n="s.force"></button>
       <div id="cMsg" class="msg"></div>
@@ -320,6 +382,7 @@ async function login() {
     role = d.role || "staff"; staffName = d.staff;
     $("loginPanel").classList.add("hidden"); $("app").classList.remove("hidden");
     $("mgr").classList.toggle("hidden", role !== "manager");
+    $("adminLink").classList.toggle("hidden", role !== "manager");
     window.onLang();
     if (role === "manager") loadStaff();
   } catch (e) { if (e.message !== "UNAUTHORIZED") say("loginMsg", "s.noConn"); }
@@ -389,29 +452,32 @@ function drawCustomer() {
   const ready = c.stamps >= required;
   $("cReward").classList.toggle("hidden", !ready);
   $("redeemBtn").classList.toggle("hidden", !ready);
-  $("stampBtn").classList.toggle("hidden", ready);
+  $("stampBtns").classList.toggle("hidden", ready);
   $("undoBtn").disabled = c.stamps <= 0;
   $("delBtn").classList.toggle("hidden", role !== "manager");
   if ($("delBtn").classList.contains("armed")) $("delBtn").textContent = t("s.deleteConfirm");
 }
 
-async function act(action, force = false) {
-  const btns = [$("stampBtn"), $("redeemBtn"), $("forceBtn")]; btns.forEach((b) => b.disabled = true);
+let pendingVip = false;
+async function act(action, force = false, vip = false) {
+  const btns = [$("stampBtn"), $("vipBtn"), $("redeemBtn"), $("forceBtn")]; btns.forEach((b) => b.disabled = true);
   try {
-    const { d } = await call({ action, serial: current.serial, force });
+    const { d } = await call({ action, serial: current.serial, force, vip });
     if (d.ok) {
       current.stamps = d.stamps; current.total_washes++;
       show(current);
       if (action === "redeem") say("cMsg", "s.redeemed", null, true);
-      else say("cMsg", "s.stamped", { s: d.stamps, r: d.required }, true);
+      else say("cMsg", vip ? "s.stampedVip" : "s.stamped", { s: d.stamps, r: d.required }, true);
     } else if (d.error === "TOO_SOON") {
+      pendingVip = vip;
       say("cMsg", "s.tooSoon"); $("forceBtn").classList.remove("hidden");
     } else say("cMsg", ["REWARD_READY", "NOT_READY", "NOT_FOUND"].includes(d.error) ? "s." + d.error : "err.server");
   } catch (e) { if (e.message !== "UNAUTHORIZED") say("cMsg", "s.noConn"); }
   btns.forEach((b) => b.disabled = false);
 }
 $("stampBtn").onclick = () => act("stamp");
-$("forceBtn").onclick = () => act("stamp", true);
+$("vipBtn").onclick = () => act("stamp", false, true);
+$("forceBtn").onclick = () => act("stamp", true, pendingVip);
 $("redeemBtn").onclick = () => act("redeem");
 
 $("undoBtn").onclick = async () => {

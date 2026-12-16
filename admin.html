@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Black Diamond · Manager</title>
+<style>:root{--bg:#0a0a0b;--card:#141416;--line:#2a2a2e;--text:#f4f4f5;--muted:#9a9aa3;--accent:#d9dde3;--gold:#c9a96e;--ok:#3ecf8e;--err:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Tajawal","Segoe UI",Tahoma,sans-serif;min-height:100vh;display:flex;justify-content:center}
+.wrap{width:100%;max-width:440px;padding:24px 18px 40px}
+.brand{text-align:center;margin:8px 0 22px}
+.brand img{width:96px;height:96px;border-radius:50%;object-fit:cover;border:1px solid var(--line);display:block;margin:0 auto 10px}
+.brand .name{font-size:22px;letter-spacing:4px;font-weight:700;direction:ltr}
+.brand .sub{color:var(--muted);font-size:13px;margin-top:4px}
+.diamond{width:34px;height:34px;margin:0 auto 6px;display:block}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+h1{font-size:20px;margin:0 0 6px}
+p.lead{color:var(--muted);margin:0 0 18px;font-size:14px;line-height:1.7}
+label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
+input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:#0e0e10;color:var(--text);font-size:16px;font-family:inherit}
+input:focus{outline:none;border-color:var(--accent)}
+button{width:100%;padding:14px;border:0;border-radius:12px;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:18px;background:var(--accent);color:#111}
+button.secondary{background:transparent;color:var(--text);border:1px solid var(--line)}
+button.gold{background:var(--gold);color:#111}
+button:disabled{opacity:.5}
+.msg{margin-top:14px;font-size:14px;min-height:20px;line-height:1.6}
+.msg.err{color:var(--err)}.msg.ok{color:var(--ok)}
+.stamps{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:18px 0}
+.stamp{aspect-ratio:1;border-radius:50%;border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted)}
+.stamp.on{border:2px solid var(--accent);background:var(--accent);color:#111}
+.stamp.free{border-color:var(--gold);color:var(--gold);font-weight:700}
+.stamp.free.on{background:var(--gold);color:#111}
+.qr{background:#fff;border-radius:14px;padding:14px;width:fit-content;margin:16px auto 6px}
+.row{display:flex;justify-content:space-between;font-size:14px;padding:8px 0;border-bottom:1px solid var(--line)}
+.row span:first-child{color:var(--muted)}
+.banner{background:rgba(201,169,110,.12);border:1px solid var(--gold);color:var(--gold);border-radius:12px;padding:12px;text-align:center;font-weight:700;margin-top:12px}
+.hidden{display:none!important}
+.list .item{padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:8px;cursor:pointer}
+.small{font-size:12px;color:var(--muted)}
+#reader{border-radius:14px;overflow:hidden;margin-top:12px}
+
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.tools button{margin-top:0;font-size:14px;padding:11px}
+button.danger{background:transparent;color:var(--err);border:1px solid var(--err)}
+button.danger.armed{background:var(--err);color:#111}
+.staffrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.staffrow button{width:auto;margin:0;padding:8px 12px;font-size:13px}
+.pinbox{font-size:28px;letter-spacing:6px;text-align:center;direction:ltr;font-weight:700;color:var(--gold);margin:8px 0}
+select{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:#0e0e10;color:var(--text);font-size:16px;font-family:inherit}
+.langbtn{position:absolute;top:14px;inset-inline-end:14px;width:auto;margin:0;padding:8px 14px;font-size:13px;border-radius:20px;background:#1c1c1f;color:var(--text);border:1px solid var(--line);z-index:5}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#0e0e10;border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:16px}
+.tabs button{margin:0;padding:10px;font-size:14px;background:transparent;color:var(--muted)}
+.tabs button.active{background:var(--accent);color:#111}
+.staffinfo{flex:1;min-width:0}
+.staffinfo .pin{font-size:13px;color:var(--gold);direction:ltr;letter-spacing:2px;margin-top:2px}
+.staffbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.staffrow button.secondary{border:1px solid var(--line)}
+.linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;width:auto;margin:14px auto 0;display:block;font-size:13px;padding:4px}
+[dir=ltr] body,[dir=ltr] input{font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.grid5{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stat{background:#0e0e10;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px}
+.stat span{font-size:12px;color:var(--muted)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+.chips button{width:auto;margin:0;padding:8px 12px;font-size:13px;background:transparent;color:var(--text);border:1px solid var(--line);border-radius:20px}
+.chips button.active{background:var(--accent);color:#111}
+table.rep{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+table.rep th{color:var(--muted);font-weight:400;text-align:start;padding:6px 4px;border-bottom:1px solid var(--line)}
+table.rep td{padding:8px 4px;border-bottom:1px solid var(--line)}
+table.rep tr.click{cursor:pointer}
+table.rep tr.sel td{background:#1c1c1f}
+.vrow{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.vrow .sub{font-size:12px;color:var(--muted)}
+.vrow.undone{opacity:.45;text-decoration:line-through}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;border:1px solid var(--line);margin-inline-start:4px}
+.tag.vip{border-color:var(--gold);color:var(--gold)}
+.tag.free{border-color:var(--ok);color:var(--ok)}
+.citem{padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:8px;cursor:pointer}
+.citem .top{display:flex;justify-content:space-between;gap:8px}
+.wide{max-width:720px}
+input[type=date],input[type=number]{color-scheme:dark}
+</style><script>window.API = "https://rfxxtqrupcaymzhgghsc.supabase.co/functions/v1";
+
+const I18N = {
+  ar: {
+    "a.title": "لوحة المدير", "a.back": "← صفحة الموظفين", "a.notManager": "هذي الصفحة للمدير بس",
+    "a.tabReports": "التقارير", "a.tabCustomers": "العملاء",
+    "a.last7": "آخر 7 أيام", "a.last30": "آخر 30 يوم", "a.last90": "آخر 90 يوم",
+    "a.washes": "غسلات", "a.normal": "عادي", "a.vip": "VIP", "a.free": "مجانية", "a.uniq": "عملاء", "a.signups": "تسجيل جديد",
+    "a.day": "اليوم", "a.daily": "الملخص اليومي", "a.dayDetail": "تفاصيل يوم {d}", "a.pickDay": "اختر يوم",
+    "a.noVisits": "ما فيه غسلات في هذا اليوم",
+    "a.kind.stamp": "غسيل", "a.kind.redeem": "غسلة مجانية", "a.kind.undo": "إلغاء ختم",
+    "a.kind.edit": "تعديل بيانات", "a.undone": "(انلغى)", "a.by": "بواسطة {s}",
+    "a.export": "⬇️ تنزيل Excel (CSV)",
+    "a.search": "ابحث بالاسم أو الجوال أو اللوحة", "a.filter": "الفلتر", "a.days": "عدد الأيام",
+    "a.f.all": "كل العملاء", "a.f.active": "غسلوا خلال آخر X يوم", "a.f.inactive": "ما غسلوا من X يوم أو أكثر",
+    "a.f.never": "سجلوا وما غسلوا أبداً", "a.f.reward": "يستحقون غسلة مجانية",
+    "a.count": "{n} عميل", "a.more": "عرض المزيد", "a.lastVisit": "آخر غسلة: {d}", "a.neverVisited": "ما غسل للحين",
+    "a.ago0": "اليوم", "a.ago1": "أمس", "a.agoN": "قبل {n} يوم",
+    "a.joined": "سجّل: {d}", "a.history": "سجل الزيارات", "a.close": "✕ إغلاق",
+    "a.col.date": "التاريخ", "a.col.time": "الوقت", "a.col.name": "الاسم", "a.col.phone": "الجوال", "a.col.plate": "اللوحة",
+    "a.col.car": "السيارة", "a.col.type": "النوع", "a.col.stamps": "الأختام", "a.col.total": "مجموع الغسلات",
+    "a.col.free": "مجانية", "a.col.last": "آخر غسلة", "a.col.joined": "تاريخ التسجيل", "a.col.staff": "الموظف",
+    "lang.switch": "English",
+    "brand.sub": "مغسلة بلاك دايموند · فندق سيالو، لوسيل",
+    "err.network": "تأكد من الاتصال بالإنترنت وجرّب مرة ثانية",
+    "err.server": "صار خطأ، جرّب مرة ثانية",
+    "err.NAME": "اكتب الاسم",
+    "err.PHONE": "رقم الجوال غير صحيح",
+    "err.PLATE": "اكتب رقم اللوحة",
+    "err.ALREADY_REGISTERED": "هذا الرقم مسجل من قبل. سجّل دخول برقم جوالك ورقم لوحتك.",
+    "err.LOGIN_FAILED": "رقم الجوال أو رقم اللوحة غير صحيح",
+    "err.LOCKED": "محاولات كثيرة، جرّب بعد 15 دقيقة",
+    "f.name": "الاسم", "f.phone": "رقم الجوال", "f.plate": "رقم اللوحة", "f.car": "نوع السيارة",
+    "ph.car": "مثال: لاندكروزر", "ph.phone": "3xxxxxxx",
+    "reg.title": "بطاقة الولاء",
+    "reg.lead": "كل 5 غسلات، السادسة علينا مجاناً.",
+    "tab.signup": "حساب جديد", "tab.login": "تسجيل دخول",
+    "btn.signup": "سجّل واحصل على بطاقتك", "btn.login": "دخول", "btn.wait": "لحظة...",
+    "login.hint": "ادخل رقم جوالك ورقم لوحة السيارة اللي سجلت فيها.",
+    "card.hello": "أهلاً {name}",
+    "card.left": "باقي {n} غسلات وتاخذ غسلة مجانية",
+    "card.left1": "باقي غسلة وحدة وتاخذ غسلة مجانية",
+    "card.reward": "🎉 غسلتك القادمة مجانية!",
+    "card.free": "مجاناً",
+    "card.show": "اعرض هذا الكود على الموظف مع كل غسلة",
+    "card.plate": "رقم اللوحة", "card.total": "مجموع الغسلات", "card.redeemed": "غسلات مجانية استلمتها",
+    "card.tip": "نصيحة: أضف هذه الصفحة للشاشة الرئيسية. زر \"أضف إلى Apple Wallet / Google Wallet\" بيتفعّل هنا قريباً.",
+    "card.logout": "تسجيل خروج",
+    "card.notfound": "البطاقة غير موجودة.",
+    "card.qrerr": "تعذر عرض الكود، حدّث الصفحة",
+    "card.loadErr": "تعذر التحميل، تأكد من الإنترنت",
+    "s.loginTitle": "دخول الموظفين", "s.pin": "الرمز السري", "s.enter": "دخول",
+    "s.badPin": "الرمز غير صحيح", "s.locked": "محاولات كثيرة، انتظر 10 دقائق", "s.noConn": "تعذر الاتصال",
+    "s.who": "مسجل دخول: {name}", "s.mgrTag": " (مدير)",
+    "s.scan": "📷 امسح بطاقة العميل", "s.stopCam": "إيقاف الكاميرا",
+    "s.camErr": "ما قدرنا نشغّل الكاميرا. اسمح للمتصفح باستخدامها.",
+    "s.searchLabel": "أو ابحث برقم الجوال أو اللوحة", "s.search": "بحث", "s.searching": "جاري البحث...",
+    "s.notFound": "ما لقينا عميل",
+    "s.info": "لوحة {plate}{car} · {phone} · مجموع الغسلات {total}",
+    "s.rewardBanner": "العميل يستحق غسلة مجانية",
+    "s.stamp": "غسيل عادي +1", "s.stampVip": "⭐ VIP +2", "s.stampedVip": "تمت إضافة غسلة VIP ✓ ({s}/{r})", "s.adminLink": "📊 التقارير وقاعدة العملاء", "s.redeem": "🎁 تسليم الغسلة المجانية", "s.force": "أضف رغم ذلك",
+    "s.stamped": "تمت إضافة غسلة ✓ ({s}/{r})",
+    "s.redeemed": "تم تسليم الغسلة المجانية ✓ البطاقة بدأت من جديد",
+    "s.tooSoon": "انضافت غسلة لهذا العميل قبل أقل من 10 دقائق. متأكد؟",
+    "s.REWARD_READY": "العميل يستحق غسلة مجانية، سلّمها أول",
+    "s.NOT_READY": "العميل ما وصل للغسلة المجانية",
+    "s.NOT_FOUND": "البطاقة غير موجودة",
+    "s.edit": "✏️ تعديل البيانات", "s.undo": "↩️ إلغاء آخر ختم", "s.delete": "🗑️ مسح العميل",
+    "s.deleteConfirm": "متأكد؟ اضغط مرة ثانية للمسح النهائي",
+    "s.save": "حفظ", "s.cancel": "إلغاء",
+    "s.saved": "تم حفظ التعديل ✓", "s.PHONE_TAKEN": "هذا الرقم مسجل لعميل ثاني",
+    "s.undone": "تم إلغاء آخر ختم ({s}/{r})", "s.NO_STAMPS": "ما عند العميل أختام عشان تنلغى",
+    "s.deleted": "تم مسح العميل {name}", "s.FORBIDDEN": "هذا للمدير بس",
+    "s.staffTitle": "الموظفين",
+    "s.staffLead": "كل موظف له رمز خاص. المدير بس يقدر يشوف الرموز ويمسح العملاء ويضيف موظفين.",
+    "s.roleManager": "مدير", "s.roleStaff": "موظف", "s.you": "(أنت)",
+    "s.pinLabel": "الرمز: {pin}", "s.pinHidden": "الرمز: ••••••", "s.pinNone": "الرمز غير محفوظ، سوّ له رمز جديد",
+    "s.show": "إظهار", "s.hide": "إخفاء", "s.reset": "رمز جديد", "s.disable": "إيقاف", "s.sure": "متأكد؟",
+    "s.newStaff": "اسم الموظف الجديد", "s.role": "الصلاحية", "s.add": "إضافة موظف",
+    "s.newPin": "رمز {name} الجديد:", "s.newPinSelf": "رمزك الجديد (استخدمه في الدخول الجاي):",
+    "s.logout": "تسجيل خروج"
+  },
+  en: {
+    "a.title": "Manager dashboard", "a.back": "← Staff page", "a.notManager": "This page is for managers only",
+    "a.tabReports": "Reports", "a.tabCustomers": "Customers",
+    "a.last7": "Last 7 days", "a.last30": "Last 30 days", "a.last90": "Last 90 days",
+    "a.washes": "Washes", "a.normal": "Regular", "a.vip": "VIP", "a.free": "Free", "a.uniq": "Customers", "a.signups": "Sign-ups",
+    "a.day": "Today", "a.daily": "Daily summary", "a.dayDetail": "Details for {d}", "a.pickDay": "Pick a day",
+    "a.noVisits": "No washes on this day",
+    "a.kind.stamp": "Wash", "a.kind.redeem": "Free wash", "a.kind.undo": "Undo",
+    "a.kind.edit": "Details edited", "a.undone": "(undone)", "a.by": "by {s}",
+    "a.export": "⬇️ Download Excel (CSV)",
+    "a.search": "Search by name, mobile or plate", "a.filter": "Filter", "a.days": "Days",
+    "a.f.all": "All customers", "a.f.active": "Washed in the last X days", "a.f.inactive": "Not washed for X days or more",
+    "a.f.never": "Signed up, never washed", "a.f.reward": "Has a free wash",
+    "a.count": "{n} customers", "a.more": "Show more", "a.lastVisit": "Last wash: {d}", "a.neverVisited": "No washes yet",
+    "a.ago0": "today", "a.ago1": "yesterday", "a.agoN": "{n} days ago",
+    "a.joined": "Joined: {d}", "a.history": "Visit history", "a.close": "✕ Close",
+    "a.col.date": "Date", "a.col.time": "Time", "a.col.name": "Name", "a.col.phone": "Mobile", "a.col.plate": "Plate",
+    "a.col.car": "Car", "a.col.type": "Type", "a.col.stamps": "Stamps", "a.col.total": "Total washes",
+    "a.col.free": "Free", "a.col.last": "Last wash", "a.col.joined": "Joined", "a.col.staff": "Staff",
+    "lang.switch": "العربية",
+    "brand.sub": "Black Diamond Car Wash · Lusail",
+    "err.network": "Check your internet connection and try again",
+    "err.server": "Something went wrong, please try again",
+    "err.NAME": "Enter a name",
+    "err.PHONE": "Invalid mobile number",
+    "err.PLATE": "Enter the plate number",
+    "err.ALREADY_REGISTERED": "This number is already registered. Sign in with your mobile and plate number.",
+    "err.LOGIN_FAILED": "Mobile or plate number is incorrect",
+    "err.LOCKED": "Too many attempts, try again in 15 minutes",
+    "f.name": "Name", "f.phone": "Mobile number", "f.plate": "Plate number", "f.car": "Car model",
+    "ph.car": "e.g. Land Cruiser", "ph.phone": "3xxxxxxx",
+    "reg.title": "Loyalty Card",
+    "reg.lead": "Every 5 washes, your 6th one is on us.",
+    "tab.signup": "Create account", "tab.login": "Sign in",
+    "btn.signup": "Sign up & get your card", "btn.login": "Sign in", "btn.wait": "Please wait...",
+    "login.hint": "Enter your mobile number and the plate number you registered with.",
+    "card.hello": "Welcome, {name}",
+    "card.left": "{n} more washes to your free wash",
+    "card.left1": "1 more wash to your free wash",
+    "card.reward": "🎉 Your next wash is free!",
+    "card.free": "FREE",
+    "card.show": "Show this code to our staff at every wash",
+    "card.plate": "Plate", "card.total": "Total washes", "card.redeemed": "Free washes redeemed",
+    "card.tip": "Tip: add this page to your home screen. The \"Add to Apple Wallet / Google Wallet\" button is coming soon.",
+    "card.logout": "Sign out",
+    "card.notfound": "Card not found.",
+    "card.qrerr": "Couldn't show the code, refresh the page",
+    "card.loadErr": "Couldn't load, check your internet",
+    "s.loginTitle": "Staff sign in", "s.pin": "PIN", "s.enter": "Sign in",
+    "s.badPin": "Wrong PIN", "s.locked": "Too many attempts, wait 10 minutes", "s.noConn": "Connection failed",
+    "s.who": "Signed in: {name}", "s.mgrTag": " (Manager)",
+    "s.scan": "📷 Scan customer card", "s.stopCam": "Stop camera",
+    "s.camErr": "Couldn't start the camera. Allow camera access in the browser.",
+    "s.searchLabel": "Or search by mobile or plate", "s.search": "Search", "s.searching": "Searching...",
+    "s.notFound": "No customer found",
+    "s.info": "Plate {plate}{car} · {phone} · Total washes {total}",
+    "s.rewardBanner": "Customer has a free wash",
+    "s.stamp": "Regular wash +1", "s.stampVip": "⭐ VIP +2", "s.stampedVip": "VIP wash added ✓ ({s}/{r})", "s.adminLink": "📊 Reports & customers", "s.redeem": "🎁 Give free wash", "s.force": "Add anyway",
+    "s.stamped": "Wash added ✓ ({s}/{r})",
+    "s.redeemed": "Free wash given ✓ Card restarted",
+    "s.tooSoon": "A wash was added for this customer less than 10 minutes ago. Are you sure?",
+    "s.REWARD_READY": "Customer has a free wash, give it first",
+    "s.NOT_READY": "Customer hasn't reached the free wash yet",
+    "s.NOT_FOUND": "Card not found",
+    "s.edit": "✏️ Edit details", "s.undo": "↩️ Undo last wash", "s.delete": "🗑️ Delete customer",
+    "s.deleteConfirm": "Sure? Tap again to delete permanently",
+    "s.save": "Save", "s.cancel": "Cancel",
+    "s.saved": "Changes saved ✓", "s.PHONE_TAKEN": "This number belongs to another customer",
+    "s.undone": "Last wash undone ({s}/{r})", "s.NO_STAMPS": "Customer has no washes to undo",
+    "s.deleted": "Customer {name} deleted", "s.FORBIDDEN": "Managers only",
+    "s.staffTitle": "Staff",
+    "s.staffLead": "Each staff member has their own PIN. Only managers can see PINs, delete customers and add staff.",
+    "s.roleManager": "Manager", "s.roleStaff": "Staff", "s.you": "(you)",
+    "s.pinLabel": "PIN: {pin}", "s.pinHidden": "PIN: ••••••", "s.pinNone": "PIN not saved, create a new one",
+    "s.show": "Show", "s.hide": "Hide", "s.reset": "New PIN", "s.disable": "Disable", "s.sure": "Sure?",
+    "s.newStaff": "New staff name", "s.role": "Role", "s.add": "Add staff",
+    "s.newPin": "New PIN for {name}:", "s.newPinSelf": "Your new PIN (use it next time you sign in):",
+    "s.logout": "Sign out"
+  }
+};
+
+let LANG = "ar";
+try { LANG = localStorage.getItem("bd_lang") || ((navigator.language || "").startsWith("ar") ? "ar" : "en"); } catch (e) {}
+if (!I18N[LANG]) LANG = "ar";
+
+function t(key, vars) {
+  let s = (I18N[LANG] && I18N[LANG][key]) ?? I18N.ar[key] ?? key;
+  if (vars) for (const k in vars) s = s.split("{" + k + "}").join(vars[k]);
+  return s;
+}
+function applyI18n() {
+  document.documentElement.lang = LANG;
+  document.documentElement.dir = LANG === "ar" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-i18n]").forEach((el) => el.textContent = t(el.dataset.i18n));
+  document.querySelectorAll("[data-i18n-ph]").forEach((el) => el.placeholder = t(el.dataset.i18nPh));
+  const lb = document.getElementById("langBtn"); if (lb) lb.textContent = t("lang.switch");
+  if (typeof window.onLang === "function") window.onLang();
+}
+function setLang(l) { LANG = l; try { localStorage.setItem("bd_lang", l); } catch (e) {} applyI18n(); }
+
+document.addEventListener("DOMContentLoaded", () => {
+  const b = document.querySelector(".brand");
+  if (b) b.innerHTML = `<img src="data:image/jpeg;base64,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" alt="Black Diamond"><div class="name">BLACK DIAMOND</div><div class="sub" data-i18n="brand.sub"></div>`;
+  const lb = document.createElement("button");
+  lb.id = "langBtn"; lb.className = "langbtn"; lb.type = "button";
+  lb.onclick = () => setLang(LANG === "ar" ? "en" : "ar");
+  document.body.appendChild(lb);
+  applyI18n();
+});
+</script>
+</head>
+<body><div class="wrap wide">
+  <div class="brand"></div>
+
+  <div class="panel" id="loginPanel">
+    <h1 data-i18n="a.title"></h1>
+    <label for="pin" data-i18n="s.pin"></label>
+    <input id="pin" type="password" inputmode="numeric" maxlength="8" dir="ltr">
+    <button id="loginBtn" data-i18n="s.enter"></button>
+    <div id="loginMsg" class="msg err"></div>
+  </div>
+
+  <div id="app" class="hidden">
+    <div class="small" style="display:flex;justify-content:space-between;margin-bottom:10px">
+      <span id="who"></span><a href="staff.html" style="color:var(--muted)" data-i18n="a.back"></a>
+    </div>
+    <div class="tabs">
+      <button type="button" id="tabRep" class="active" data-i18n="a.tabReports"></button>
+      <button type="button" id="tabCus" data-i18n="a.tabCustomers"></button>
+    </div>
+
+    <!-- REPORTS -->
+    <div id="rep">
+      <div class="panel">
+        <div class="chips" id="ranges">
+          <button data-days="7" class="active" data-i18n="a.last7"></button>
+          <button data-days="30" data-i18n="a.last30"></button>
+          <button data-days="90" data-i18n="a.last90"></button>
+        </div>
+        <div class="grid5" id="totals"></div>
+        <h1 style="font-size:16px;margin-top:16px" data-i18n="a.daily"></h1>
+        <div style="overflow-x:auto"><table class="rep" id="dailyTable"></table></div>
+        <button class="secondary" id="exportRange" data-i18n="a.export"></button>
+      </div>
+      <div class="panel" style="margin-top:14px">
+        <label for="dayPick" data-i18n="a.pickDay"></label>
+        <input type="date" id="dayPick" dir="ltr">
+        <h1 style="font-size:16px;margin-top:16px" id="dayTitle"></h1>
+        <div class="grid5" id="dayTotals"></div>
+        <div id="dayList"></div>
+        <button class="secondary" id="exportDay" data-i18n="a.export"></button>
+      </div>
+    </div>
+
+    <!-- CUSTOMERS -->
+    <div id="cus" class="hidden">
+      <div class="panel">
+        <input id="cSearch" data-i18n-ph="a.search">
+        <label for="cFilter" data-i18n="a.filter"></label>
+        <select id="cFilter">
+          <option value="all" data-i18n="a.f.all"></option>
+          <option value="active" data-i18n="a.f.active"></option>
+          <option value="inactive" data-i18n="a.f.inactive"></option>
+          <option value="never" data-i18n="a.f.never"></option>
+          <option value="reward" data-i18n="a.f.reward"></option>
+        </select>
+        <div id="daysWrap" class="hidden">
+          <label for="cDays" data-i18n="a.days"></label>
+          <input id="cDays" type="number" min="1" max="3650" value="30" dir="ltr">
+        </div>
+        <div class="small" style="margin-top:12px" id="cCount"></div>
+        <div id="cList"></div>
+        <button class="secondary hidden" id="cMore" data-i18n="a.more"></button>
+        <button class="secondary" id="exportCus" data-i18n="a.export"></button>
+      </div>
+    </div>
+
+    <!-- CUSTOMER DETAIL -->
+    <div class="panel hidden" id="det" style="margin-top:14px">
+      <div style="display:flex;justify-content:space-between;align-items:start;gap:8px">
+        <h1 id="dName"></h1>
+        <button class="secondary" style="width:auto;margin:0;padding:6px 12px;font-size:13px" id="dClose" data-i18n="a.close"></button>
+      </div>
+      <div class="small" id="dInfo"></div>
+      <div class="stamps" id="dStamps"></div>
+      <div id="dReward" class="banner hidden" data-i18n="s.rewardBanner"></div>
+      <div class="tools" id="dStampBtns">
+        <button id="dStamp" data-i18n="s.stamp"></button>
+        <button class="gold" id="dVip" data-i18n="s.stampVip"></button>
+      </div>
+      <button class="gold hidden" id="dRedeem" data-i18n="s.redeem"></button>
+      <button class="secondary hidden" id="dForce" data-i18n="s.force"></button>
+      <div id="dMsg" class="msg"></div>
+      <div class="tools">
+        <button class="secondary" id="dEditBtn" data-i18n="s.edit"></button>
+        <button class="secondary" id="dUndo" data-i18n="s.undo"></button>
+        <button class="danger" id="dDel" style="grid-column:1/-1" data-i18n="s.delete"></button>
+      </div>
+      <div id="dEdit" class="hidden">
+        <label for="eName" data-i18n="f.name"></label><input id="eName" maxlength="60">
+        <label for="ePhone" data-i18n="f.phone"></label><input id="ePhone" type="tel" inputmode="numeric" maxlength="16" dir="ltr">
+        <label for="ePlate" data-i18n="f.plate"></label><input id="ePlate" maxlength="15" dir="ltr">
+        <label for="eCar" data-i18n="f.car"></label><input id="eCar" maxlength="40">
+        <div class="tools"><button id="eSave" data-i18n="s.save"></button><button class="secondary" id="eCancel" data-i18n="s.cancel"></button></div>
+        <div id="eMsg" class="msg err"></div>
+      </div>
+      <h1 style="font-size:16px;margin-top:20px" data-i18n="a.history"></h1>
+      <div id="dHist"></div>
+    </div>
+  </div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+let pin = ""; try { pin = sessionStorage.getItem("bd_pin") || ""; } catch (e) {}
+let staffName = "", rangeDays = 7, rangeData = [], dayRows = [], dayDate = "";
+let cusRows = [], cusTotal = 0, required = 5, cur = null, curHist = [], pendingVip = false;
+const msgs = {};
+function say(el, key, vars, ok) { msgs[el] = key ? { key, vars, ok } : null; drawMsg(el); }
+function drawMsg(el) { const m = msgs[el]; $(el).className = "msg " + (m && m.ok ? "ok" : "err"); $(el).textContent = m ? t(m.key, m.vars) : ""; }
+
+// ---- dates (Qatar time) ----
+const qDate = (d) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Qatar" }).format(d);
+const today = () => qDate(new Date());
+const addDays = (s, n) => { const d = new Date(s + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const loc = () => LANG === "ar" ? "ar-QA-u-nu-latn" : "en-GB";
+const fTime = (iso) => new Date(iso).toLocaleTimeString(loc(), { timeZone: "Asia/Qatar", hour: "2-digit", minute: "2-digit" });
+const fDate = (s) => new Date(s + "T12:00:00Z").toLocaleDateString(loc(), { weekday: "short", day: "numeric", month: "short" });
+const fDateTime = (iso) => new Date(iso).toLocaleString(loc(), { timeZone: "Asia/Qatar", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+function ago(iso) {
+  const n = Math.round((Date.parse(today()) - Date.parse(qDate(new Date(iso)))) / 86400000);
+  return n <= 0 ? t("a.ago0") : n === 1 ? t("a.ago1") : t("a.agoN", { n });
+}
+const phoneOut = (p) => p.replace(/^974(?=\d{8}$)/, "");
+
+// ---- api ----
+async function call(body) {
+  const r = await fetch(API + "/staff", { method: "POST", headers: { "content-type": "application/json", "x-staff-pin": pin }, body: JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401) { logout(true); throw new Error("UNAUTHORIZED"); }
+  return { status: r.status, d };
+}
+
+async function login() {
+  pin = $("pin").value.trim() || pin; say("loginMsg", "");
+  try {
+    const { status, d } = await call({ action: "login" });
+    if (status === 429) return say("loginMsg", "s.locked");
+    if (!d.ok) return;
+    if (d.role !== "manager") { pin = ""; return say("loginMsg", "a.notManager"); }
+    try { sessionStorage.setItem("bd_pin", pin); } catch (e) {}
+    staffName = d.staff;
+    $("loginPanel").classList.add("hidden"); $("app").classList.remove("hidden");
+    window.onLang();
+    loadRange(); loadDay(today());
+  } catch (e) { if (e.message !== "UNAUTHORIZED") say("loginMsg", "s.noConn"); }
+}
+function logout(bad) {
+  pin = ""; try { sessionStorage.removeItem("bd_pin"); } catch (e) {}
+  $("app").classList.add("hidden"); $("loginPanel").classList.remove("hidden");
+  say("loginMsg", bad && $("pin").value ? "s.badPin" : "");
+}
+$("loginBtn").onclick = login;
+$("pin").onkeydown = (e) => { if (e.key === "Enter") login(); };
+if (pin) document.addEventListener("DOMContentLoaded", login);
+
+window.onLang = () => {
+  Object.keys(msgs).forEach(drawMsg);
+  if (staffName) $("who").textContent = t("s.who", { name: staffName });
+  drawRange(); drawDay(); drawCustomers(); if (cur) drawDetail();
+};
+
+// ---- tabs ----
+function tab(w) {
+  $("tabRep").classList.toggle("active", w === "rep"); $("tabCus").classList.toggle("active", w === "cus");
+  $("rep").classList.toggle("hidden", w !== "rep"); $("cus").classList.toggle("hidden", w !== "cus");
+  if (w === "cus" && !cusRows.length) loadCustomers(true);
+}
+$("tabRep").onclick = () => tab("rep"); $("tabCus").onclick = () => tab("cus");
+
+// ---- reports ----
+document.querySelectorAll("#ranges button").forEach((b) => b.onclick = () => {
+  document.querySelectorAll("#ranges button").forEach((x) => x.classList.toggle("active", x === b));
+  rangeDays = +b.dataset.days; loadRange();
+});
+async function loadRange() {
+  const to = today(), from = addDays(to, -(rangeDays - 1));
+  try { const { d } = await call({ action: "report_range", from, to }); rangeData = d.days || []; drawRange(); } catch (e) {}
+}
+function stats(el, o) {
+  $(el).innerHTML = "";
+  [["washes", o.washes], ["vip", o.vip], ["free", o.free], ["normal", o.normal], ["uniq", o.customers], ["signups", o.signups]].forEach(([k, v]) => {
+    const s = document.createElement("div"); s.className = "stat";
+    const b = document.createElement("b"); b.textContent = v ?? 0;
+    const sp = document.createElement("span"); sp.textContent = t("a." + k);
+    s.append(b, sp); $(el).appendChild(s);
+  });
+}
+function drawRange() {
+  if (!rangeData.length && !staffName) return;
+  const sum = (k) => rangeData.reduce((a, r) => a + Number(r[k] || 0), 0);
+  stats("totals", { washes: sum("washes"), vip: sum("vip"), free: sum("free"), normal: sum("normal"), customers: "–", signups: sum("signups") });
+  // unique customers over the range isn't a sum of days; hide it there
+  $("totals").children[4].style.display = "none";
+  const tb = $("dailyTable"); tb.innerHTML = "";
+  const hr = document.createElement("tr");
+  ["a.col.date", "a.washes", "a.normal", "a.vip", "a.free", "a.signups"].forEach((k) => { const th = document.createElement("th"); th.textContent = t(k); hr.appendChild(th); });
+  tb.appendChild(hr);
+  rangeData.forEach((r) => {
+    const tr = document.createElement("tr"); tr.className = "click" + (r.day === dayDate ? " sel" : "");
+    [fDate(r.day), r.washes, r.normal, r.vip, r.free, r.signups].forEach((v) => { const td = document.createElement("td"); td.textContent = v; tr.appendChild(td); });
+    tr.onclick = () => { loadDay(r.day); $("dayPick").scrollIntoView({ behavior: "smooth" }); };
+    tb.appendChild(tr);
+  });
+}
+$("dayPick").onchange = () => { if ($("dayPick").value) loadDay($("dayPick").value); };
+async function loadDay(date) {
+  dayDate = date; $("dayPick").value = date;
+  try { const { d } = await call({ action: "report_day", date }); dayRows = d.rows || []; drawDay(); drawRange(); } catch (e) {}
+}
+function drawDay() {
+  if (!dayDate) return;
+  $("dayTitle").textContent = t("a.dayDetail", { d: dayDate === today() ? t("a.day") : fDate(dayDate) });
+  const ok = dayRows.filter((r) => !r.undone && r.kind !== "undo");
+  stats("dayTotals", {
+    washes: ok.length, vip: ok.filter((r) => r.wash_type === "vip").length, free: ok.filter((r) => r.kind === "redeem").length,
+    normal: ok.filter((r) => r.kind === "stamp" && r.wash_type !== "vip").length,
+    customers: new Set(ok.map((r) => r.serial)).size, signups: (rangeData.find((r) => r.day === dayDate) || {}).signups ?? "–"
+  });
+  const box = $("dayList"); box.innerHTML = "";
+  if (!dayRows.length) { const p = document.createElement("p"); p.className = "small"; p.textContent = t("a.noVisits"); box.appendChild(p); return; }
+  dayRows.forEach((r) => box.appendChild(visitRow(r, true)));
+}
+function visitRow(r, withCustomer) {
+  const row = document.createElement("div"); row.className = "vrow" + (r.undone ? " undone" : "");
+  const a = document.createElement("div");
+  const main = document.createElement("div");
+  main.textContent = withCustomer ? `${r.customer} · ${r.plate}` : t("a.kind." + r.kind);
+  if (withCustomer) { main.style.cursor = "pointer"; main.onclick = () => openCustomer(r.serial); }
+  const tg = document.createElement("span"); tg.className = "tag";
+  if (r.kind === "stamp") { tg.textContent = r.wash_type === "vip" ? "VIP +2" : `${t("a.normal")} +${r.stamps_added || 1}`; if (r.wash_type === "vip") tg.classList.add("vip"); }
+  else if (r.kind === "redeem") { tg.textContent = t("a.kind.redeem"); tg.classList.add("free"); }
+  else if (r.kind === "undo") tg.textContent = `${t("a.kind.undo")} ${r.stamps_added || ""}`;
+  else tg.textContent = t("a.kind." + r.kind);
+  main.appendChild(tg);
+  const sub = document.createElement("div"); sub.className = "sub";
+  sub.textContent = [r.staff ? t("a.by", { s: r.staff }) : "", r.undone ? t("a.undone") : ""].filter(Boolean).join(" ");
+  a.append(main, sub);
+  const tm = document.createElement("div"); tm.className = "sub"; tm.dir = "ltr";
+  tm.textContent = withCustomer ? fTime(r.at) : fDateTime(r.at);
+  row.append(a, tm); return row;
+}
+
+// ---- CSV ----
+function csv(name, header, rows) {
+  const esc = (v) => { const s = String(v ?? ""); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const text = "﻿" + [header, ...rows].map((r) => r.map(esc).join(",")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+const typeLabel = (r) => r.kind === "stamp" ? (r.wash_type === "vip" ? "VIP" : t("a.normal")) : t("a.kind." + r.kind);
+$("exportRange").onclick = () => csv(`black-diamond-summary-${rangeDays}d.csv`,
+  ["a.col.date", "a.washes", "a.normal", "a.vip", "a.free", "a.uniq", "a.signups"].map(t),
+  rangeData.map((r) => [r.day, r.washes, r.normal, r.vip, r.free, r.customers, r.signups]));
+$("exportDay").onclick = () => csv(`black-diamond-${dayDate}.csv`,
+  ["a.col.time", "a.col.name", "a.col.phone", "a.col.plate", "a.col.type", "a.col.staff"].map(t),
+  dayRows.map((r) => [fTime(r.at), r.customer, phoneOut(r.phone), r.plate, typeLabel(r) + (r.undone ? " " + t("a.undone") : ""), r.staff || ""]));
+
+// ---- customers ----
+let searchTimer = null;
+$("cSearch").oninput = () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => loadCustomers(true), 350); };
+$("cFilter").onchange = () => { $("daysWrap").classList.toggle("hidden", !["active", "inactive"].includes($("cFilter").value)); loadCustomers(true); };
+$("cDays").onchange = () => loadCustomers(true);
+$("cMore").onclick = () => loadCustomers(false);
+const cusQuery = () => ({ action: "customers", search: $("cSearch").value, filter: $("cFilter").value, days: +$("cDays").value || 30 });
+async function loadCustomers(reset) {
+  try {
+    const { d } = await call({ ...cusQuery(), limit: 50, offset: reset ? 0 : cusRows.length });
+    required = d.required || required; cusTotal = d.total || 0;
+    cusRows = reset ? (d.customers || []) : cusRows.concat(d.customers || []);
+    drawCustomers();
+  } catch (e) {}
+}
+function drawCustomers() {
+  if (!staffName) return;
+  $("cCount").textContent = t("a.count", { n: cusTotal });
+  const box = $("cList"); box.innerHTML = "";
+  cusRows.forEach((c) => {
+    const el = document.createElement("div"); el.className = "citem";
+    const top = document.createElement("div"); top.className = "top";
+    const n = document.createElement("b"); n.textContent = c.name;
+    const s = document.createElement("span"); s.className = "small"; s.textContent = `${c.stamps}/${required}`;
+    if (c.stamps >= required) s.style.color = "var(--gold)";
+    top.append(n, s);
+    const sub = document.createElement("div"); sub.className = "small";
+    sub.textContent = `${c.plate} · ${phoneOut(c.phone)} · ${c.last_visit ? t("a.lastVisit", { d: ago(c.last_visit) }) : t("a.neverVisited")} · ${t("a.col.total")}: ${c.total_washes}`;
+    el.append(top, sub); el.onclick = () => openCustomer(c.serial);
+    box.appendChild(el);
+  });
+  $("cMore").classList.toggle("hidden", cusRows.length >= cusTotal);
+}
+$("exportCus").onclick = async () => {
+  const all = [];
+  try {
+    for (let off = 0; off < 20000; off += 1000) {
+      const { d } = await call({ ...cusQuery(), limit: 1000, offset: off });
+      all.push(...(d.customers || [])); if ((d.customers || []).length < 1000) break;
+    }
+  } catch (e) { return; }
+  csv(`black-diamond-customers-${today()}.csv`,
+    ["a.col.name", "a.col.phone", "a.col.plate", "a.col.car", "a.col.stamps", "a.col.total", "a.col.free", "a.col.last", "a.col.joined"].map(t),
+    all.map((c) => [c.name, phoneOut(c.phone), c.plate, c.car_type || "", `${c.stamps}/${required}`, c.total_washes, c.rewards_redeemed,
+      c.last_visit ? qDate(new Date(c.last_visit)) : "", qDate(new Date(c.created_at))]));
+};
+
+// ---- customer detail ----
+async function openCustomer(serial) {
+  try {
+    const { d } = await call({ action: "history", serial });
+    if (!d.ok) return;
+    required = d.required || required; cur = d.customer; curHist = d.history || [];
+    say("dMsg", ""); say("eMsg", ""); $("dEdit").classList.add("hidden"); $("dForce").classList.add("hidden"); disarm();
+    drawDetail(); $("det").classList.remove("hidden"); $("det").scrollIntoView({ behavior: "smooth" });
+  } catch (e) {}
+}
+async function refreshCustomer() { const keep = msgs.dMsg; await openCustomer(cur.serial); if (keep) say("dMsg", keep.key, keep.vars, keep.ok); refreshLists(); }
+function refreshLists() { loadRange(); if (dayDate) loadDay(dayDate); if (cusRows.length) loadCustomers(true); }
+$("dClose").onclick = () => { $("det").classList.add("hidden"); cur = null; };
+function drawDetail() {
+  const c = cur;
+  $("dName").textContent = c.name;
+  $("dInfo").textContent = `${c.plate}${c.car_type ? " · " + c.car_type : ""} · ${phoneOut(c.phone)} · ${t("a.col.total")}: ${c.total_washes} · ${t("a.col.free")}: ${c.rewards_redeemed} · ${t("a.joined", { d: fDateTime(c.created_at) })}`;
+  const s = $("dStamps"); s.innerHTML = ""; s.style.gridTemplateColumns = `repeat(${required + 1},1fr)`;
+  for (let i = 1; i <= required; i++) { const el = document.createElement("div"); el.className = "stamp" + (i <= c.stamps ? " on" : ""); el.textContent = i <= c.stamps ? "✓" : i; s.appendChild(el); }
+  const f = document.createElement("div"); f.className = "stamp free" + (c.stamps >= required ? " on" : ""); f.textContent = t("card.free"); s.appendChild(f);
+  const ready = c.stamps >= required;
+  $("dReward").classList.toggle("hidden", !ready); $("dRedeem").classList.toggle("hidden", !ready);
+  $("dStampBtns").classList.toggle("hidden", ready);
+  const h = $("dHist"); h.innerHTML = "";
+  if (!curHist.length) { const p = document.createElement("p"); p.className = "small"; p.textContent = t("a.neverVisited"); h.appendChild(p); }
+  curHist.forEach((r) => h.appendChild(visitRow(r, false)));
+}
+async function act(action, force = false, vip = false) {
+  const btns = ["dStamp", "dVip", "dRedeem", "dForce", "dUndo"].map($); btns.forEach((b) => b.disabled = true);
+  try {
+    const { d } = await call({ action, serial: cur.serial, force, vip });
+    $("dForce").classList.add("hidden");
+    if (d.ok) {
+      say("dMsg", action === "redeem" ? "s.redeemed" : action === "undo" ? "s.undone" : vip ? "s.stampedVip" : "s.stamped", { s: d.stamps, r: d.required }, true);
+      await refreshCustomer();
+    } else if (d.error === "TOO_SOON") { pendingVip = vip; say("dMsg", "s.tooSoon"); $("dForce").classList.remove("hidden"); }
+    else say("dMsg", ["REWARD_READY", "NOT_READY", "NOT_FOUND", "NO_STAMPS"].includes(d.error) ? "s." + d.error : "err.server");
+  } catch (e) { if (e.message !== "UNAUTHORIZED") say("dMsg", "s.noConn"); }
+  btns.forEach((b) => b.disabled = false);
+}
+$("dStamp").onclick = () => act("stamp");
+$("dVip").onclick = () => act("stamp", false, true);
+$("dForce").onclick = () => act("stamp", true, pendingVip);
+$("dRedeem").onclick = () => act("redeem");
+$("dUndo").onclick = () => act("undo");
+$("dEditBtn").onclick = () => {
+  $("eName").value = cur.name; $("ePhone").value = phoneOut(cur.phone); $("ePlate").value = cur.plate; $("eCar").value = cur.car_type || "";
+  say("eMsg", ""); $("dEdit").classList.toggle("hidden");
+};
+$("eCancel").onclick = () => $("dEdit").classList.add("hidden");
+$("eSave").onclick = async () => {
+  $("eSave").disabled = true;
+  try {
+    const { d } = await call({ action: "update", serial: cur.serial, name: $("eName").value, phone: $("ePhone").value, plate: $("ePlate").value, car_type: $("eCar").value });
+    if (d.ok) { say("dMsg", "s.saved", null, true); await refreshCustomer(); }
+    else say("eMsg", d.error === "PHONE_TAKEN" ? "s.PHONE_TAKEN" : ["PHONE", "NAME", "PLATE"].includes(d.error) ? "err." + d.error : "err.server");
+  } catch (e) { if (e.message !== "UNAUTHORIZED") say("eMsg", "s.noConn"); }
+  $("eSave").disabled = false;
+};
+let armTimer = null;
+function disarm() { clearTimeout(armTimer); $("dDel").classList.remove("armed"); $("dDel").textContent = t("s.delete"); }
+$("dDel").onclick = async () => {
+  if (!$("dDel").classList.contains("armed")) { $("dDel").classList.add("armed"); $("dDel").textContent = t("s.deleteConfirm"); armTimer = setTimeout(disarm, 5000); return; }
+  disarm(); $("dDel").disabled = true;
+  try {
+    const { d } = await call({ action: "delete", serial: cur.serial });
+    if (d.ok) { $("det").classList.add("hidden"); cur = null; refreshLists(); }
+    else say("dMsg", "err.server");
+  } catch (e) {}
+  $("dDel").disabled = false;
+};
+</script>
+</body></html>
