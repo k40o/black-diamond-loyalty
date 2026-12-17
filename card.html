@@ -82,6 +82,12 @@ input[type=date],input[type=number]{color-scheme:dark}
 
 const I18N = {
   ar: {
+    "f.carN": "السيارة {n}", "f.addCar": "+ أضف سيارة", "f.removeCar": "✕ حذف",
+    "f.maxCars": "تقدر تسجل لين 3 سيارات",
+    "err.PLATE_DUP": "رقم اللوحة مكرر",
+    "card.cars": "سياراتي", "card.editCars": "تعديل السيارات", "card.carsSaved": "تم حفظ السيارات ✓",
+    "s.whichCar": "أي سيارة؟",
+    "a.col.car2": "السيارة 2", "a.col.car3": "السيارة 3",
     "a.title": "لوحة المدير", "a.back": "← صفحة الموظفين", "a.notManager": "هذي الصفحة للمدير بس",
     "a.tabReports": "التقارير", "a.tabCustomers": "العملاء",
     "a.last7": "آخر 7 أيام", "a.last30": "آخر 30 يوم", "a.last90": "آخر 90 يوم",
@@ -161,6 +167,12 @@ const I18N = {
     "s.logout": "تسجيل خروج"
   },
   en: {
+    "f.carN": "Car {n}", "f.addCar": "+ Add a car", "f.removeCar": "✕ Remove",
+    "f.maxCars": "You can register up to 3 cars",
+    "err.PLATE_DUP": "Duplicate plate number",
+    "card.cars": "My cars", "card.editCars": "Edit cars", "card.carsSaved": "Cars saved ✓",
+    "s.whichCar": "Which car?",
+    "a.col.car2": "Car 2", "a.col.car3": "Car 3",
     "a.title": "Manager dashboard", "a.back": "← Staff page", "a.notManager": "This page is for managers only",
     "a.tabReports": "Reports", "a.tabCustomers": "Customers",
     "a.last7": "Last 7 days", "a.last30": "Last 30 days", "a.last90": "Last 90 days",
@@ -241,6 +253,43 @@ const I18N = {
   }
 };
 
+// ---- cars (up to 3 per customer, one shared card) ----
+function carsOf(c) {
+  return [[c.plate, c.car_type], [c.plate2, c.car_type2], [c.plate3, c.car_type3]]
+    .filter(([p]) => p).map(([plate, car_type]) => ({ plate, car_type: car_type || "" }));
+}
+const carLabel = (car) => car.plate + (car.car_type ? " · " + car.car_type : "");
+// Editable list of car rows inside `box`. Returns { get(), redraw() }.
+function carEditor(box, cars, idPrefix) {
+  let list = (cars && cars.length ? cars : [{ plate: "", car_type: "" }]).map((c) => ({ ...c }));
+  function sync() { list.forEach((c, i) => { c.plate = box.querySelector(`#${idPrefix}p${i}`)?.value ?? c.plate; c.car_type = box.querySelector(`#${idPrefix}c${i}`)?.value ?? c.car_type; }); }
+  function draw() {
+    box.innerHTML = "";
+    list.forEach((c, i) => {
+      const wrap = document.createElement("div");
+      if (list.length > 1) {
+        const h = document.createElement("div"); h.className = "small"; h.style.cssText = "display:flex;justify-content:space-between;margin-top:14px";
+        const tt = document.createElement("b"); tt.textContent = t("f.carN", { n: i + 1 }); h.appendChild(tt);
+        if (i > 0) { const rm = document.createElement("a"); rm.href = "#"; rm.style.color = "var(--err)"; rm.textContent = t("f.removeCar");
+          rm.onclick = (e) => { e.preventDefault(); sync(); list.splice(i, 1); draw(); }; h.appendChild(rm); }
+        wrap.appendChild(h);
+      }
+      const l1 = document.createElement("label"); l1.htmlFor = idPrefix + "p" + i; l1.textContent = t("f.plate");
+      const p = document.createElement("input"); p.id = idPrefix + "p" + i; p.maxLength = 15; p.dir = "ltr"; p.value = c.plate;
+      const l2 = document.createElement("label"); l2.htmlFor = idPrefix + "c" + i; l2.textContent = t("f.car");
+      const m = document.createElement("input"); m.id = idPrefix + "c" + i; m.maxLength = 40; m.placeholder = t("ph.car"); m.value = c.car_type;
+      wrap.append(l1, p, l2, m); box.appendChild(wrap);
+    });
+    if (list.length < 3) {
+      const add = document.createElement("button"); add.type = "button"; add.className = "secondary"; add.textContent = t("f.addCar");
+      add.onclick = () => { sync(); list.push({ plate: "", car_type: "" }); draw(); box.querySelector(`#${idPrefix}p${list.length - 1}`).focus(); };
+      box.appendChild(add);
+    }
+  }
+  draw();
+  return { get() { sync(); return list.filter((c) => c.plate.trim()).map((c) => ({ plate: c.plate.trim(), car_type: c.car_type.trim() })); }, redraw() { sync(); draw(); } };
+}
+
 let LANG = "ar";
 try { LANG = localStorage.getItem("bd_lang") || ((navigator.language || "").startsWith("ar") ? "ar" : "en"); } catch (e) {}
 if (!I18N[LANG]) LANG = "ar";
@@ -281,9 +330,15 @@ document.addEventListener("DOMContentLoaded", () => {
     <div id="reward" class="banner hidden" data-i18n="card.reward"></div>
     <div class="qr" id="qr"></div>
     <p class="small" style="text-align:center" data-i18n="card.show"></p>
-    <div class="row"><span data-i18n="card.plate"></span><span id="plate" dir="ltr"></span></div>
+    <div class="row" style="align-items:flex-start"><span data-i18n="card.cars"></span><span id="carsList" style="text-align:end"></span></div>
     <div class="row"><span data-i18n="card.total"></span><span id="total"></span></div>
     <div class="row" style="border:0"><span data-i18n="card.redeemed"></span><span id="redeemed"></span></div>
+    <button class="secondary" id="editCars" data-i18n="card.editCars"></button>
+    <div id="carsForm" class="hidden">
+      <div id="carsBox"></div>
+      <div class="tools"><button id="saveCars" data-i18n="s.save"></button><button class="secondary" id="cancelCars" data-i18n="s.cancel"></button></div>
+    </div>
+    <div id="carsMsg" class="msg"></div>
     <p class="small" style="margin-top:16px" data-i18n="card.tip"></p>
   </div>
   <div id="msg" class="msg err"></div>
@@ -315,9 +370,32 @@ function render() {
     el.textContent = i <= d.stamps ? "✓" : i; s.appendChild(el);
   }
   const f = document.createElement("div"); f.className = "stamp free" + (d.stamps >= d.required ? " on" : ""); f.textContent = t("card.free"); s.appendChild(f);
-  $("plate").textContent = d.plate; $("total").textContent = d.total_washes; $("redeemed").textContent = d.rewards_redeemed;
+  const cl = $("carsList"); cl.innerHTML = "";
+  carsOf(d).forEach((car) => { const x = document.createElement("div"); x.textContent = carLabel(car); cl.appendChild(x); });
+  if (carsMsgKey) { $("carsMsg").className = "msg " + (carsMsgOk ? "ok" : "err"); $("carsMsg").textContent = t(carsMsgKey); }
+  if (ed && !$("carsForm").classList.contains("hidden")) ed.redraw();
+  $("total").textContent = d.total_washes; $("redeemed").textContent = d.rewards_redeemed;
 }
 window.onLang = render;
+let ed = null, carsMsgKey = "", carsMsgOk = false;
+function carsMsg(k, ok) { carsMsgKey = k; carsMsgOk = ok; $("carsMsg").className = "msg " + (ok ? "ok" : "err"); $("carsMsg").textContent = k ? t(k) : ""; }
+$("editCars").onclick = () => {
+  if (!data) return;
+  carsMsg(""); ed = carEditor($("carsBox"), carsOf(data), "cc");
+  $("carsForm").classList.remove("hidden"); $("editCars").classList.add("hidden");
+};
+$("cancelCars").onclick = () => { $("carsForm").classList.add("hidden"); $("editCars").classList.remove("hidden"); };
+$("saveCars").onclick = async () => {
+  const cars = ed.get(); if (!cars.length) return carsMsg("err.PLATE");
+  $("saveCars").disabled = true;
+  try {
+    const r = await fetch(API + "/cars", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ serial: id, cars }) });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok) { Object.assign(data, d); $("carsForm").classList.add("hidden"); $("editCars").classList.remove("hidden"); carsMsg("card.carsSaved", true); render(); }
+    else carsMsg(d.error === "PLATE_DUP" ? "err.PLATE_DUP" : d.error === "PLATE" ? "err.PLATE" : "err.server");
+  } catch (e) { carsMsg("err.network"); }
+  $("saveCars").disabled = false;
+};
 
 async function load() {
   try {
